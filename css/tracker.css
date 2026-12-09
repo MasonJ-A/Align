@@ -1,0 +1,31 @@
+/* Align — S7 Response Tracker. Screen-specific layout only; all colours via var(--token). */
+
+.tr-progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
+.tr-progress-count { color: var(--ink-muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.tr-progress-track { width: 100%; height: 8px; border-radius: var(--r-pill); background: var(--pale-sky); overflow: hidden; margin-top: var(--s-2); }
+.tr-progress-fill { height: 100%; border-radius: var(--r-pill); background: var(--primary); transition: width var(--dur) var(--ease); }
+
+.tr-row { display: flex; align-items: center; gap: var(--s-3); }
+.tr-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tr-row-name-line { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.tr-row-name { font-weight: var(--fw-semibold); }
+.tr-tag-btn { border: 0; background: transparent; padding: 0; cursor: pointer; }
+.tr-row-meta { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+.tr-updated { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--accent); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+.tr-reminded { color: var(--ink-muted); font-size: var(--fs-xs); }
+.tr-row-action { flex: none; }
+
+.tr-sheet-group { margin-bottom: var(--s-4); }
+.tr-sheet-group:last-child { margin-bottom: 0; }
+.tr-sheet-date { font-size: var(--fs-sm); font-weight: var(--fw-bold); color: var(--ink-muted); margin: 0 0 var(--s-2); }
+.tr-sheet-range { font-size: var(--fs-md); padding: var(--s-2) 0; }
+
+.tr-remind-row { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--border-soft); }
+.tr-remind-row:last-child { border-bottom: 0; }
+.tr-remind-icon { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--granite-50); color: var(--primary); flex: none; }
+.tr-remind-icon svg { width: 18px; height: 18px; }
+.tr-remind-label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tr-remind-helper { color: var(--ink-muted); font-size: var(--fs-xs); }
+
+.tr-footer { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); margin-top: var(--s-5); }
+.tr-footer-note { color: var(--ink-muted); font-size: var(--fs-xs); }

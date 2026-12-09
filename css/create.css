@@ -1,0 +1,47 @@
+/* Align — S3 New Event. Screen-specific layout only; all colours via var(--token). */
+
+.cal {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-lg);
+  padding: var(--s-3);
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--s-2);
+}
+.cal-head strong { font-weight: var(--fw-semibold); }
+.cal-dow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-muted);
+  padding-bottom: var(--s-1);
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.cal-day {
+  min-height: 44px;
+  aspect-ratio: 1;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--surface-alt);
+  font-weight: var(--fw-medium);
+  color: var(--ink);
+}
+.cal-day:hover:not(:disabled) { border-color: var(--border); }
+.cal-day.is-empty { background: transparent; visibility: hidden; }
+.cal-day.is-today { border-color: var(--primary); }
+.cal-day:disabled { background: transparent; color: var(--ink-muted); opacity: 0.45; cursor: not-allowed; }
+.cal-day[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+  font-weight: var(--fw-bold);
+}

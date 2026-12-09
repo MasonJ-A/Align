@@ -1,0 +1,72 @@
+/* Availability screen (S5) — screen-specific layout only.
+   Reuses shared tokens/components; no raw hex, only var(--token). */
+
+/* ---------- Page stack ---------- */
+.av-stack { display: flex; flex-direction: column; gap: var(--s-4); }
+.av-empty, .av-helper { color: var(--ink-muted); font-size: var(--fs-sm); }
+.av-review-total { margin-top: var(--s-2); font-weight: var(--fw-semibold); }
+.av-view-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s-3); }
+.av-day-block { margin-top: var(--s-3); }
+
+/* ---------- Event info card ---------- */
+.av-info-card { display: flex; align-items: flex-start; gap: var(--s-3); }
+.av-info-kv { flex: 1; }
+.av-organizer { color: var(--accent); font-weight: var(--fw-semibold); }
+.av-link-trunc {
+  display: inline-block; max-width: 200px; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; vertical-align: bottom;
+}
+
+/* ---------- Day pager ---------- */
+.av-pager { padding: var(--s-1) 0; display: flex; align-items: center; justify-content: space-between; }
+.av-pager-label { font-size: var(--fs-md); }
+
+/* ---------- Day chips (progress-at-a-glance) ---------- */
+.av-chiprow { width: 100%; justify-content: space-between; }
+.av-chiprow.seg button.av-chip {
+  flex: 1; min-height: var(--tap); display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 2px; font-size: var(--fs-xs); padding: 2px;
+}
+.av-chip-day { line-height: 1; }
+.av-chip-count { font-weight: var(--fw-bold); line-height: 1; }
+
+/* ---------- Time grid ---------- */
+.av-grid { display: flex; flex-direction: column; gap: var(--s-2); }
+.av-row { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: var(--s-2); }
+.av-time { color: var(--ink-muted); font-size: var(--fs-sm); text-align: right; }
+
+/* ---------- Counter ---------- */
+.av-counter-wrap { display: flex; flex-direction: column; gap: 2px; }
+.av-counter { font-weight: var(--fw-semibold); }
+
+/* ---------- Edit actions ---------- */
+.av-edit-actions { display: flex; gap: var(--s-2); }
+.av-edit-actions .btn { flex: 1; }
+
+/* ---------- Sticky review bar (above the fixed tab bar) ---------- */
+.av-stickybar {
+  position: fixed; left: 0; right: 0; bottom: var(--tabbar-h); margin: 0 auto;
+  max-width: var(--app-max); padding: var(--s-3) var(--s-4);
+  background: var(--surface); border-top: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-2); z-index: 15;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+}
+.av-stickybar .av-helper { font-size: var(--fs-xs); }
+/* extra bottom padding so content isn't hidden behind the sticky bar + tab bar */
+.screen.has-av-stickybar { padding-bottom: calc(var(--tabbar-h) + 104px); }
+
+/* ---------- Review / confirmed ---------- */
+.av-review-actions { display: flex; gap: var(--s-2); }
+.av-review-actions .btn { flex: 1; }
+.av-confirmed { display: flex; flex-direction: column; gap: var(--s-3); }
+
+/* ---------- Share sheet ---------- */
+.av-share-row { display: flex; gap: var(--s-2); align-items: center; margin-bottom: var(--s-3); }
+.av-share-link {
+  flex: 1; display: block; padding: var(--s-2) var(--s-3); background: var(--surface-alt);
+  border-radius: var(--r-sm); font-size: var(--fs-sm); overflow-wrap: anywhere;
+}
+
+/* ---------- Danger zone ---------- */
+.av-danger { padding-top: var(--s-2); }
+.av-grid.is-painting .slot { cursor: grabbing; }

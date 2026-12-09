@@ -1,0 +1,4 @@
+/* Align — S0 Sign in. Screen-specific layout only; all colours via var(--token). */
+body[data-page="index"] .screen {
+  justify-content: center;
+}
