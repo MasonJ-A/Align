@@ -262,7 +262,7 @@
       S.setSlots(ev, me, pendingSlots);
       pendingSlots = S.response(ev, me).slots.slice();
       render();
-      U.toast(`Added ${added} free times from your calendar — review before submitting`);
+      U.toast(`Added ${added} free times from your calendar. Review before submitting`);
     });
   }
 
