@@ -121,7 +121,7 @@
     const bts = S.bestTimes(ev, dur, { requireRequired });
     const body = bts.length
       ? `<div class="res-best-list">${bts.map(bestTimeCardHtml).join("")}</div>`
-      : `<p class="res-empty">No times fit yet — try a shorter duration or wait for more responses.</p>`;
+      : `<p class="res-empty">No times fit yet. Try a shorter duration or wait for more responses.</p>`;
     return `<section class="stack"><h2>Best times</h2>${body}</section>`;
   }
 
