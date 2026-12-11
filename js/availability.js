@@ -313,11 +313,7 @@
       S.setSlots(ev, me, pendingSlots);
       pendingSlots = S.response(ev, me).slots.slice();
       render();
-<<<<<<< HEAD
-      U.toast(`Added ${hoursText(added)} of free time from your calendar — review before submitting`);
-=======
-      U.toast(`Added ${added} free times from your calendar. Review before submitting`);
->>>>>>> d3c73bc2a579dc79ac10b1853d47d9a5d42471d0
+      U.toast(`Added ${hoursText(added)} of free time from your calendar. Review before submitting`);
     });
   }
 
