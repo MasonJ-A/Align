@@ -12,6 +12,7 @@
     <div class="card stack" style="align-items:center; text-align:center;">
       <span class="avatar" aria-hidden="true" style="width:56px;height:56px;font-size:var(--fs-xl);">A</span>
       <h2>Sign in or create an account to see your events</h2>
+      <p class="muted small">Align keeps your team's availability in one place.</p>
     </div>
     <div class="stack">
       <button type="button" class="btn btn-secondary btn-block" data-provider="Apple">Continue with Apple</button>
