@@ -17,9 +17,15 @@
   white-space: nowrap; vertical-align: bottom;
 }
 
+
 /* ---------- Day pager ---------- */
-.av-pager { padding: var(--s-1) 0; display: flex; align-items: center; justify-content: space-between; }
-.av-pager-label { font-size: var(--fs-md); }
+.av-pager { display: flex; align-items: center; justify-content: space-between; }
+.av-pager-label { font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+.av-fixed .av-pager .icon-btn { height: 36px; }
+
+/* ---------- Compact banner (required attendee) ---------- */
+.banner.av-banner-compact { padding: var(--s-1) var(--s-3); gap: var(--s-2); align-items: center; font-size: var(--fs-sm); border-radius: var(--r-md); }
+.banner.av-banner-compact svg { width: 16px; height: 16px; margin-top: 0; }
 
 /* ---------- Day chips (progress-at-a-glance) ---------- */
 .av-chiprow { width: 100%; justify-content: space-between; }
@@ -28,32 +34,60 @@
   justify-content: center; gap: 2px; font-size: var(--fs-xs); padding: 2px;
 }
 .av-chip-day { line-height: 1; }
-.av-chip-count { font-weight: var(--fw-bold); line-height: 1; }
+/* Days with times selected: filled in; the current day keeps its white "selected" look with an outline */
+.av-chiprow.seg button.av-chip[data-edited="true"] { background: var(--primary); color: var(--on-primary); }
+.av-chiprow.seg button.av-chip[data-edited="true"][aria-pressed="true"] {
+  background: var(--surface); color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary);
+}
 
 /* ---------- Time grid ---------- */
 .av-grid { display: flex; flex-direction: column; gap: var(--s-2); }
 .av-row { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: var(--s-2); }
 .av-time { color: var(--ink-muted); font-size: var(--fs-sm); text-align: right; }
 
+/* ---------- Block size picker (in the Import / Clear day row) ---------- */
+.av-edit-actions { align-items: center; }
+.av-edit-actions .av-block-size { flex: none; }
+.av-edit-actions .btn { white-space: nowrap; padding: 0 var(--s-2); }
+.av-edit-actions .btn svg { width: 16px; height: 16px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.av-block-size .select { min-height: 36px; padding: 0 var(--s-1); font-size: var(--fs-sm); }
+
+/* Block only partly covered (e.g. a 30-min slot inside a 1-hour block) */
+.slot[aria-pressed="mixed"] {
+  background: repeating-linear-gradient(135deg, var(--surface-alt) 0 6px, var(--surface) 6px 12px);
+  border-color: var(--primary); border-style: dashed; color: var(--ink-muted);
+}
+
 /* ---------- Counter ---------- */
 .av-counter-wrap { display: flex; flex-direction: column; gap: 2px; }
+.av-stickybar .av-helper { font-size: var(--fs-xs); }
 .av-counter { font-weight: var(--fw-semibold); }
 
 /* ---------- Edit actions ---------- */
-.av-edit-actions { display: flex; gap: var(--s-2); }
+.av-edit-actions { display: flex; gap: var(--s-1); }
 .av-edit-actions .btn { flex: 1; }
 
-/* ---------- Sticky review bar (above the fixed tab bar) ---------- */
+/* ---------- Review bar (bottom of the edit layout) ---------- */
 .av-stickybar {
-  position: fixed; left: 0; right: 0; bottom: var(--tabbar-h); margin: 0 auto;
-  max-width: var(--app-max); padding: var(--s-3) var(--s-4);
-  background: var(--surface); border-top: 1px solid var(--border-soft);
-  box-shadow: var(--shadow-2); z-index: 15;
+  flex: none; padding-top: var(--s-2); border-top: 1px solid var(--border-soft);
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
 }
-.av-stickybar .av-helper { font-size: var(--fs-xs); }
-/* extra bottom padding so content isn't hidden behind the sticky bar + tab bar */
-.screen.has-av-stickybar { padding-bottom: calc(var(--tabbar-h) + 104px); }
+
+/* ---------- Edit mode: everything fixed except the time grid ---------- */
+@media (max-width: 599px) { .app.av-locked { height: 100dvh; overflow: hidden; } }
+.screen.av-fixed {
+  min-height: 0; overflow: hidden;
+  padding-top: var(--s-3); padding-bottom: calc(var(--tabbar-h) + var(--s-3));
+}
+.av-fixed .av-stack { flex: 1; min-height: 0; gap: var(--s-2); }
+.av-fixed .av-stack > * { flex: none; }
+.av-fixed .av-stack > .av-grid {
+  flex: 1 1 0; min-height: 96px; overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--s-1) var(--s-1) var(--s-1) 0; scrollbar-gutter: stable;
+  border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft);
+}
+.av-fixed .av-danger { padding-top: 0; }
 
 /* ---------- Review / confirmed ---------- */
 .av-review-actions { display: flex; gap: var(--s-2); }
@@ -61,6 +95,16 @@
 .av-confirmed { display: flex; flex-direction: column; gap: var(--s-3); }
 
 /* ---------- Share sheet ---------- */
+.av-share-roles { border: 0; margin: 0 0 var(--s-3); padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.av-share-roles legend { font-size: var(--fs-sm); font-weight: var(--fw-semibold); margin-bottom: var(--s-2); padding: 0; }
+.av-share-option {
+  display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3);
+  border: 1.5px solid var(--border-soft); border-radius: var(--r-md); cursor: pointer;
+}
+.av-share-option:has(input:checked) { border-color: var(--primary); background: var(--granite-50); }
+.av-share-option input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--primary); flex: none; }
+.av-share-option > span { display: flex; flex-direction: column; gap: 2px; }
+.av-share-desc { font-size: var(--fs-sm); color: var(--ink-muted); }
 .av-share-row { display: flex; gap: var(--s-2); align-items: center; margin-bottom: var(--s-3); }
 .av-share-link {
   flex: 1; display: block; padding: var(--s-2) var(--s-3); background: var(--surface-alt);
@@ -70,3 +114,22 @@
 /* ---------- Danger zone ---------- */
 .av-danger { padding-top: var(--s-2); }
 .av-grid.is-painting .slot { cursor: grabbing; }
+
+/* ---------- Edit mode: compact the fixed parts so the time grid gets more room ---------- */
+.av-fixed .av-info-card { padding: var(--s-2) var(--s-3); }
+.av-fixed .av-info-kv { font-size: var(--fs-sm); row-gap: 0; }
+.av-fixed .av-info-card .icon-btn { width: 36px; height: 36px; }
+.av-fixed h2 { font-size: var(--fs-md); }
+.av-fixed .av-pager .icon-btn { width: 36px; height: 32px; }
+.av-fixed .av-chiprow.seg button.av-chip { min-height: 36px; }
+.av-fixed .av-grid { gap: var(--s-1); }
+.av-fixed .av-grid .slot { min-height: 36px; }
+.av-fixed .av-stickybar .btn { min-height: 40px; }
+.av-fixed .av-danger .btn { min-height: 36px; font-size: var(--fs-sm); }
+
+/* ---------- Availability lists (view, review, done): divider lines only between days ---------- */
+.av-day-block .list > li { border-bottom: 0; padding: var(--s-1) 0; }
+.av-day-block + .av-day-block { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--border-soft); }
+.av-review-card .av-day-block:first-child { margin-top: 0; }
+.av-review-card .av-review-total { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--border-soft); }
+.av-day-block + .btn, .av-empty + .btn { margin-top: var(--s-4); }

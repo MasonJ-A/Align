@@ -93,7 +93,7 @@
           <span class="label">Duration</span>
           <span class="stepper">
             <button type="button" id="res-dur-minus" aria-label="Decrease duration">–</button>
-            <output id="res-dur-out">${U.esc(S.fmtDuration(dur)+" hours")}</output>
+            <output id="res-dur-out">${U.esc(S.fmtDuration(dur))}</output>
             <button type="button" id="res-dur-plus" aria-label="Increase duration">+</button>
           </span>
         </div>
@@ -180,7 +180,7 @@
     const cantMake = people.filter((p) => !p.available);
     const missingRequired = cantMake.filter((p) => p.required);
     const range = S.fmtRange(startKey, dur);
-    const listHtml = `<ul class="res-dialog-list">${people.map((p) => `<li>${U.esc(U.nameOf(p.userId))} — ${p.available ? "can attend" : "can't make it"}</li>`).join("")}</ul>`;
+    const listHtml = `<ul class="res-dialog-list">${people.map((p) => `<li>${U.esc(U.nameOf(p.userId))}: ${p.available ? "can attend" : "can't make it"}</li>`).join("")}</ul>`;
     const warn = missingRequired.length
       ? `<p class="small" style="color:var(--danger)">Heads up: ${missingRequired.map((p) => U.esc(U.nameOf(p.userId))).join(", ")} (required) can't make this time.</p>`
       : "";
@@ -191,7 +191,7 @@
     });
     if (!ok) return;
     S.confirmMeeting(ev, startKey, dur);
-    U.toast("Meeting set — everyone has been notified");
+    U.toast("Meeting set. Everyone has been notified");
     renderAll();
   }
 
@@ -241,7 +241,7 @@
 
     function syncDur() {
       const out = document.getElementById("res-dur-out");
-      if (out) out.textContent = S.fmtDuration(dur)+" hours";
+      if (out) out.textContent = S.fmtDuration(dur);
       renderAll();
     }
   }

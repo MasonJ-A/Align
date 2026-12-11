@@ -115,7 +115,7 @@
 
   function openViewSheet(uid) {
     const r = S().response(ev, uid);
-    const ranges = S().toRanges(r.slots);
+    const ranges = S().toRanges(r.slots, S().BASE_MINS);
     const groups = {};
     ranges.forEach((rg) => { (groups[rg.date] = groups[rg.date] || []).push(rg); });
     const dates = Object.keys(groups).sort();
