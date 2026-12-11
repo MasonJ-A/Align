@@ -251,7 +251,7 @@
   function onImport() {
     U.confirmDialog({
       title: "Import from calendar",
-      body: "We'll add sample free hours from your calendar as available times for this event. Review and adjust before submitting.",
+      body: "This adds sample free hours as available times for this event. Review and adjust before submitting.",
       confirmLabel: "Import",
     }).then((ok) => {
       if (!ok) return;
@@ -262,7 +262,7 @@
       S.setSlots(ev, me, pendingSlots);
       pendingSlots = S.response(ev, me).slots.slice();
       render();
-      U.toast(`Added ${added} free times from your calendar — review before submitting`);
+      U.toast(`Added ${added} free times from your calendar. Review before submitting`);
     });
   }
 

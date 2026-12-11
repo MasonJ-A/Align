@@ -93,7 +93,7 @@
           <span class="label">Duration</span>
           <span class="stepper">
             <button type="button" id="res-dur-minus" aria-label="Decrease duration">–</button>
-            <output id="res-dur-out">${U.esc(S.fmtDuration(dur))}</output>
+            <output id="res-dur-out">${U.esc(S.fmtDuration(dur)+" hours")}</output>
             <button type="button" id="res-dur-plus" aria-label="Increase duration">+</button>
           </span>
         </div>
@@ -121,7 +121,7 @@
     const bts = S.bestTimes(ev, dur, { requireRequired });
     const body = bts.length
       ? `<div class="res-best-list">${bts.map(bestTimeCardHtml).join("")}</div>`
-      : `<p class="res-empty">No times fit yet — try a shorter duration or wait for more responses.</p>`;
+      : `<p class="res-empty">No times fit yet. Try a shorter duration or wait for more responses.</p>`;
     return `<section class="stack"><h2>Best times</h2>${body}</section>`;
   }
 
@@ -241,7 +241,7 @@
 
     function syncDur() {
       const out = document.getElementById("res-dur-out");
-      if (out) out.textContent = S.fmtDuration(dur);
+      if (out) out.textContent = S.fmtDuration(dur)+" hours";
       renderAll();
     }
   }
