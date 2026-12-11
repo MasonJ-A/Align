@@ -191,7 +191,7 @@
     });
     if (!ok) return;
     S.confirmMeeting(ev, startKey, dur);
-    U.toast("Meeting set — everyone has been notified");
+    U.toast("Meeting set. Everyone has been notified");
     renderAll();
   }
 
