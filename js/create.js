@@ -200,7 +200,7 @@
     });
 
     U.openSheet({
-      title: "Event created — share this link",
+      title: "Event created. Share this link",
       html: `
         <p class="muted small">Anyone with this link can add themselves to ${U.esc(ev.title)}.</p>
         <div class="row" style="background:var(--surface-alt); border:1px solid var(--border-soft); border-radius:var(--r-md); padding:var(--s-3);">
