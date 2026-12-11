@@ -16,13 +16,13 @@
     if (resp.submitted && S.isOrganizer(ev, me.id)) {
       const waiting = ev.invitees.filter((i) => !(ev.responses[i.userId] && ev.responses[i.userId].submitted));
       if (waiting.length) return `<p class="small muted">Waiting on ${waiting.map((i) => U.esc(U.nameOf(i.userId).split(" ")[0])).join(", ")}</p>`;
-      return `<span class="tag tag-info">Everyone has responded — pick a time</span>`;
+      return `<span class="tag tag-info">Everyone has responded. Pick a time</span>`;
     }
     if (!resp.submitted) {
       const reminders = S.remindersFor(ev, me.id);
       let html = `<span class="tag tag-required">Add your availability</span>`;
       if (reminders.length) {
-        html += `<p class="banner banner-warn small" style="margin-top:var(--s-2); padding:var(--s-2) var(--s-3);">${U.icons.bell}<span>Reminder sent — the organizer is waiting on your response.</span></p>`;
+        html += `<p class="banner banner-warn small" style="margin-top:var(--s-2); padding:var(--s-2) var(--s-3);">${U.icons.bell}<span>Reminder: the organizer is waiting on your response.</span></p>`;
       }
       return html;
     }

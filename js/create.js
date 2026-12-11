@@ -105,7 +105,7 @@
 
   // ---------- duration stepper ----------
   const durOutput = document.getElementById("dur-output");
-  function renderDuration() { durOutput.textContent = S.fmtDuration(durationMins)+" hour(s)"; }
+  function renderDuration() { durOutput.textContent = S.fmtDuration(durationMins); }
   document.getElementById("dur-minus").addEventListener("click", () => {
     durationMins = Math.max(DURATION_MIN, durationMins - DURATION_STEP);
     renderDuration();
@@ -200,7 +200,7 @@
     });
 
     U.openSheet({
-      title: "Event created — share this link",
+      title: "Event created. Share this link",
       html: `
         <p class="muted small">Anyone with this link can add themselves to ${U.esc(ev.title)}.</p>
         <div class="row" style="background:var(--surface-alt); border:1px solid var(--border-soft); border-radius:var(--r-md); padding:var(--s-3);">

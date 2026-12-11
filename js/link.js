@@ -36,11 +36,15 @@
     e.preventDefault();
     const value = input.value.trim();
     if (!value) { setError("Enter an event link to continue."); return; }
-    const ev = S.eventByLink(value);
+    const found = S.resolveLink(value);
+    const ev = found && found.ev;
     if (!ev) { setError("We couldn't find an event with that link. Check the link and try again."); return; }
     setError(null);
-    S.joinEvent(ev);
-    U.flash(`${ev.title} added to My Events`);
+    const wasOrganizer = S.isOrganizer(ev);
+    S.joinEvent(ev, found.role);
+    U.flash(found.role === "organizer" && !wasOrganizer
+      ? `You're now an organizer of ${ev.title}`
+      : `${ev.title} added to My Events`);
     U.go(`availability.html?id=${encodeURIComponent(ev.id)}`);
   });
 })();
