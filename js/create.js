@@ -105,7 +105,7 @@
 
   // ---------- duration stepper ----------
   const durOutput = document.getElementById("dur-output");
-  function renderDuration() { durOutput.textContent = S.fmtDuration(durationMins)+" hour(s)"; }
+  function renderDuration() { durOutput.textContent = S.fmtDuration(durationMins); }
   document.getElementById("dur-minus").addEventListener("click", () => {
     durationMins = Math.max(DURATION_MIN, durationMins - DURATION_STEP);
     renderDuration();

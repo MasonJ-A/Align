@@ -93,7 +93,7 @@
           <span class="label">Duration</span>
           <span class="stepper">
             <button type="button" id="res-dur-minus" aria-label="Decrease duration">–</button>
-            <output id="res-dur-out">${U.esc(S.fmtDuration(dur)+" hours")}</output>
+            <output id="res-dur-out">${U.esc(S.fmtDuration(dur))}</output>
             <button type="button" id="res-dur-plus" aria-label="Increase duration">+</button>
           </span>
         </div>
@@ -241,7 +241,7 @@
 
     function syncDur() {
       const out = document.getElementById("res-dur-out");
-      if (out) out.textContent = S.fmtDuration(dur)+" hours";
+      if (out) out.textContent = S.fmtDuration(dur);
       renderAll();
     }
   }
