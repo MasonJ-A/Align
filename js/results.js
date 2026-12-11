@@ -180,7 +180,7 @@
     const cantMake = people.filter((p) => !p.available);
     const missingRequired = cantMake.filter((p) => p.required);
     const range = S.fmtRange(startKey, dur);
-    const listHtml = `<ul class="res-dialog-list">${people.map((p) => `<li>${U.esc(U.nameOf(p.userId))} — ${p.available ? "can attend" : "can't make it"}</li>`).join("")}</ul>`;
+    const listHtml = `<ul class="res-dialog-list">${people.map((p) => `<li>${U.esc(U.nameOf(p.userId))}: ${p.available ? "can attend" : "can't make it"}</li>`).join("")}</ul>`;
     const warn = missingRequired.length
       ? `<p class="small" style="color:var(--danger)">Heads up: ${missingRequired.map((p) => U.esc(U.nameOf(p.userId))).join(", ")} (required) can't make this time.</p>`
       : "";
