@@ -46,7 +46,7 @@
           organizerId: "alex",
           coOrganizers: [], // people who joined using the organizer link
           orgToken: "k7q2m9", // used in the organizer invite link
-          repeating: "Weekly", // "Never" or "Weekly"
+          repeating: "Weekly", // "Never", "Weekly", "Biweekly", or "Monthly"
           location: "",
           virtualLink: "https://meet.example.com/bio-project",
           shareLink: "align.app/e/bio",

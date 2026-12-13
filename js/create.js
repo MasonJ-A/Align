@@ -35,6 +35,8 @@
         <select class="select" id="f-repeat" name="repeating">
           <option value="Never">Never</option>
           <option value="Weekly">Weekly</option>
+          <option value="Biweekly">Biweekly</option>
+          <option value="Monthly">Monthly</option>
         </select>
       </div>
 
