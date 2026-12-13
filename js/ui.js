@@ -1,16 +1,9 @@
-/* Align prototype — shared UI helpers. Exposes window.Align.ui.
-   Page contract:
-     <body data-page="events">
-       <div class="app" id="app">
-         <!-- ui.renderShell() injects .app-header + .page-bar before #screen, and .tabbar after it -->
-         <main class="screen" id="screen"> ... </main>
-       </div>
-       <script src="js/store.js"></script><script src="js/ui.js"></script><script src="js/<page>.js"></script>
-*/
+// Shared UI code used by every page (header, tabs, popups, toasts, etc.)
+// Each page loads store.js, then ui.js, then its own js file
 (function () {
   const S = () => window.Align.store;
 
-  // ---------- icons (inline SVG, stroke = currentColor) ----------
+  // Icons
   const p = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const icons = {
     gear: p('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
@@ -39,7 +32,7 @@
     phone: p('<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>'),
   };
 
-  // ---------- basics ----------
+  // Basics
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   function param(name) { return new URLSearchParams(location.search).get(name); }
@@ -47,24 +40,21 @@
   function go(url) { location.href = url; }
   function appRoot() { return document.getElementById("app") || document.body; }
 
-  /** Redirect to sign-in if no user. Returns the current user. */
+  // send to sign in page if nobody is signed in
   function requireUser() {
     const u = S().currentUser();
     if (!u) { go("index.html"); throw new Error("redirecting to sign-in"); }
     return u;
   }
-  /** Load ?id= event or bounce to My Events. */
+  // get the event from the ?id= in the URL, or go back to My Events if it doesn't exist
   function requireEvent() {
     const ev = S().event(param("id"));
     if (!ev) { go("events.html"); throw new Error("event not found"); }
     return ev;
   }
 
-  // ---------- shell ----------
-  /**
-   * renderShell({ title, back: {href, label} | null, tabs: "event" | null, event, activeTab })
-   * activeTab: "availability" | "results" | "tracker"
-   */
+  // Shell
+  // draws the header, back button and tabs at the top of each page
   function renderShell(opts = {}) {
     const app = appRoot();
     const screen = document.getElementById("screen");
@@ -99,7 +89,7 @@
     renderProtoControls();
   }
 
-  // ---------- toast ----------
+  // Toast
   let toastRegion;
   function toast(msg, ms = 2600) {
     if (!toastRegion) {
@@ -113,15 +103,12 @@
     toastRegion.appendChild(t);
     setTimeout(() => t.remove(), ms);
   }
-  /** Show a toast on the NEXT page (after navigation). */
+  // saves a message to show as a toast once the next page loads
   function flash(msg) { sessionStorage.setItem("align-flash", msg); }
   function consumeFlash() { const m = sessionStorage.getItem("align-flash"); if (m) { sessionStorage.removeItem("align-flash"); setTimeout(() => toast(m), 150); } }
 
-  // ---------- confirm dialog ----------
-  /**
-   * confirmDialog({ title, body, confirmLabel, cancelLabel, danger }) -> Promise<boolean>
-   * body may contain HTML (caller escapes user data).
-   */
+  // Confirm dialog
+  // popup asking the user to confirm, gives back true or false
   function confirmDialog({ title, body = "", confirmLabel = "Confirm", cancelLabel = "Cancel", danger = false }) {
     return new Promise((resolve) => {
       const d = document.createElement("dialog");
@@ -136,20 +123,19 @@
           </div>
         </form>`;
       document.body.appendChild(d);
-      // Resolve from the button click directly; don't depend on the async "close" event,
-      // which some browsers delay or drop for background tabs.
+      // use the button click directly since the "close" event doesn't always fire
       let done = false;
       const finish = (ok) => { if (done) return; done = true; if (d.open) d.close(); d.remove(); resolve(ok); };
       d.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); finish(!!(e.submitter && e.submitter.value === "ok")); });
       d.addEventListener("cancel", (e) => { e.preventDefault(); finish(false); });
-      d.addEventListener("click", (e) => { if (e.target === d) finish(false); }); // backdrop click
+      d.addEventListener("click", (e) => { if (e.target === d) finish(false); }); // clicking outside closes it
       d.addEventListener("close", () => finish(d.returnValue === "ok"));
       d.showModal();
     });
   }
 
-  // ---------- bottom sheet ----------
-  /** openSheet({ title, html, onMount(sheetEl, close) }) -> close() */
+  // Bottom sheet
+  // panel that slides up from the bottom
   function openSheet({ title, html, onMount }) {
     const app = appRoot();
     const backdrop = document.createElement("div"); backdrop.className = "sheet-backdrop";
@@ -168,12 +154,12 @@
     return close;
   }
 
-  // ---------- small renderers ----------
+  // Small renderers
   function avatar(uid) { const u = S().user(uid); return `<span class="avatar" aria-hidden="true">${esc(u ? u.initials : "?")}</span>`; }
   function nameOf(uid) { const u = S().user(uid); return u ? u.name : uid; }
   function requiredTag(required) { return required ? `<span class="tag tag-required">Required</span>` : `<span class="tag tag-optional">Optional</span>`; }
 
-  // ---------- prototype controls (desktop only, outside the phone frame) ----------
+  // Prototype controls (switch user / reset data), only shown on desktop
   function renderProtoControls() {
     if (document.getElementById("proto-controls")) return;
     const box = document.createElement("aside");

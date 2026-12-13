@@ -1,5 +1,5 @@
-/* Align prototype — Results screen (S6): group availability heatmap + choosing a time.
-   Classic script, no modules. Depends on js/store.js + js/ui.js being loaded first. */
+// Schedule Results (S6): heatmap of everyone's availability and picking the final time
+// needs store.js and ui.js to be loaded before this file
 (function () {
   const S = Align.store, U = Align.ui;
 
@@ -8,11 +8,11 @@
   const org = S.isOrganizer(ev);
   const n = ev.invitees.length;
 
-  // ---------- local state ----------
+  // Local state
   let dur = ev.durationMins;
   let requireRequired = false;
-  let mode = "3days"; // "3days" | "week"
-  let dayIdx = 0; // start index into ev.dates for 3-day window
+  let mode = "3days"; // "3days" or "week" view
+  let dayIdx = 0; // first day shown in the 3 day view
 
   U.renderShell({
     title: ev.title,
@@ -22,7 +22,7 @@
 
   const screen = document.getElementById("screen");
 
-  // ---------- helpers ----------
+  // Helpers
   function firstName(uid) { const full = U.nameOf(uid); return full.split(" ")[0]; }
   function hourLabel(mins) {
     if (mins % 60 !== 0) return "";
@@ -38,7 +38,7 @@
     if (mode === "week") return ev.dates;
     return ev.dates.slice(dayIdx, dayIdx + 3);
   }
-  /** Per-invitee availability across an entire duration window starting at startKey. */
+  // checks who is free for the whole meeting length starting at startKey
   function windowStatus(startKey, durationMins) {
     const p = S.parseKey(startKey);
     const steps = Math.ceil(durationMins / ev.incrementMins);
@@ -56,7 +56,7 @@
     return p.date === date && mins >= p.mins && mins < p.mins + ev.confirmed.durationMins;
   }
 
-  // ---------- sections ----------
+  // Sections
   function renderBanner() {
     if (!ev.confirmed) return "";
     const range = U.esc(S.fmtRange(ev.confirmed.start, ev.confirmed.durationMins));
@@ -174,7 +174,7 @@
       </section>`;
   }
 
-  // ---------- actions ----------
+  // Actions
   async function chooseMeeting(startKey) {
     const people = windowStatus(startKey, dur);
     const cantMake = people.filter((p) => !p.available);
@@ -215,7 +215,7 @@
     });
   }
 
-  // ---------- render + wire ----------
+  // Render + wire
   function renderAll() {
     screen.innerHTML = `${renderBanner()}${renderSummary()}${renderControls()}${renderBestTimes()}${renderHeatmap()}`;
     wire();

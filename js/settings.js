@@ -1,4 +1,4 @@
-/* Align — S4 Account settings */
+// Account settings (S4)
 (function () {
   const A = window.Align, S = A.store, U = A.ui;
   const me = U.requireUser();

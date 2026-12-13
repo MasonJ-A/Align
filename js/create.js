@@ -1,16 +1,23 @@
-/* Align — S3 New Event (organizer) */
+// New Event page (S3), for organizers
 (function () {
   const A = window.Align, S = A.store, U = A.ui;
   U.requireUser();
 
   U.renderShell({ title: "New Event", back: { href: "events.html", label: "My Events" } });
 
-  const TODAY_ISO = "2026-12-08"; // scenario "today": Tue Dec 8 2026
   const DOW = ["S", "M", "T", "W", "T", "F", "S"];
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-  const selected = new Set();     // ISO date strings, multi-select across months
-  let viewYear = 2026, viewMonth = 11; // December 2026 (0-indexed)
+  function isoOf(y, m, d) {
+    return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  }
+
+  // get today's date (local time, not UTC)
+  const now = new Date();
+  const TODAY_ISO = isoOf(now.getFullYear(), now.getMonth(), now.getDate());
+
+  const selected = new Set();     // dates the organizer picked, can be from different months
+  let viewYear = now.getFullYear(), viewMonth = now.getMonth(); // start on the current month (months are 0-11)
   let durationMins = 60;
   const DURATION_MIN = 30, DURATION_MAX = 240, DURATION_STEP = 30;
 
@@ -90,7 +97,7 @@
     </form>
   `;
 
-  // ---------- time selects ----------
+  // Time selects
   function fillTimeSelect(sel, defaultHour) {
     for (let h = 0; h < 24; h++) {
       const opt = document.createElement("option");
@@ -103,7 +110,7 @@
   fillTimeSelect(document.getElementById("f-start"), 8);
   fillTimeSelect(document.getElementById("f-end"), 22);
 
-  // ---------- duration stepper ----------
+  // Duration stepper
   const durOutput = document.getElementById("dur-output");
   function renderDuration() { durOutput.textContent = S.fmtDuration(durationMins); }
   document.getElementById("dur-minus").addEventListener("click", () => {
@@ -116,7 +123,7 @@
   });
   renderDuration();
 
-  // ---------- reveal checkboxes ----------
+  // Reveal checkboxes
   function wireReveal(chkId, fieldId, inputId) {
     const chk = document.getElementById(chkId);
     const field = document.getElementById(fieldId);
@@ -129,14 +136,10 @@
   wireReveal("chk-location", "field-location", "f-location");
   wireReveal("chk-virtual", "field-virtual", "f-virtual");
 
-  // ---------- calendar ----------
+  // Calendar
   const calLabel = document.getElementById("cal-label");
   const calGrid = document.getElementById("cal-grid");
   const datesCount = document.getElementById("dates-count");
-
-  function isoOf(y, m, d) {
-    return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
-  }
 
   function renderCalendar() {
     calLabel.textContent = MONTHS[viewMonth] + " " + viewYear;
@@ -175,7 +178,7 @@
     renderCalendar();
   });
 
-  // ---------- submit ----------
+  // Submit
   document.getElementById("create-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const title = document.getElementById("f-title").value.trim();

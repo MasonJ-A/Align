@@ -1,13 +1,12 @@
-/* Availability screen (S5) — My Availability tab.
-   State machine: VIEW (submitted, read-only) -> EDIT -> REVIEW -> DONE -> (Change availability) -> EDIT
-*/
+// My Availability tab (S5)
+// Screens go: VIEW (already submitted) -> EDIT -> REVIEW -> DONE, and "Change availability" goes back to EDIT
 (function () {
   const S = window.Align.store;
   const U = window.Align.ui;
 
   let ev, me, dayIdx = 0, screenMode = null, pendingSlots = [];
 
-  // Block size for entering availability (display/input only; storage is always 15-min base slots).
+  // block sizes the user can pick from. Saved data is always in 15 min slots no matter what they pick
   const BLOCK_OPTIONS = [
     { mins: 15, label: "15 min" },
     { mins: 30, label: "30 min" },
@@ -23,7 +22,7 @@
   }
   function blockLabel(m) { const o = BLOCK_OPTIONS.find((x) => x.mins === m); return o ? o.label : m + " min"; }
 
-  /** Selection state of a displayed block: "on" (all covered), "partial", or "off". */
+  // returns "on", "off", or "partial" if only some of the 15 min slots in the block are selected
   function blockState(key, selected) {
     const keys = S.blockKeys(ev, key, blockMins);
     const n = keys.filter((k) => selected.has(k)).length;
@@ -35,7 +34,7 @@
     return u ? u.name.split(" ")[0] : "the organizer";
   }
 
-  // ---------- pieces ----------
+  // Pieces
   function infoCardHtml() {
     const isOrg = S.isOrganizer(ev, me);
     const rows = [];
@@ -87,7 +86,7 @@
       : `<button type="button" class="btn btn-danger btn-block" id="av-remove-me">${U.icons.trash}<span>Remove from my events</span></button>`}</div>`;
   }
 
-  // ---------- modes ----------
+  // Modes
   function viewHtml() {
     const r = S.response(ev, me);
     return `
@@ -177,8 +176,7 @@
   function slotInner(st) { return st === "on" ? "<span>Available</span>" : st === "partial" ? "<span>Partly free</span>" : ""; }
   function counterText(n) { return n ? hoursText(n) + " selected" : "No times selected"; }
 
-  // ---------- slot mutation ----------
-  /** Turn a whole displayed block (all of its 15-min base slots) on or off. */
+  // Slot mutation
   function setSlot(key, on) {
     const keys = S.blockKeys(ev, key, blockMins);
     const set = new Set(pendingSlots);
@@ -200,7 +198,7 @@
     if (reviewBtn) { reviewBtn.disabled = pendingSlots.length === 0; }
   }
 
-  // ---------- render / bind ----------
+  // Render / bind
   function render() {
     const screen = document.getElementById("screen");
     let body;
@@ -208,7 +206,7 @@
     else if (screenMode === "EDIT") body = editHtml();
     else if (screenMode === "REVIEW") body = reviewHtml();
     else body = doneHtml();
-    // Edit mode: page is locked to the viewport and only the time grid scrolls.
+    // in edit mode only the time grid scrolls, not the whole page
     screen.classList.toggle("av-fixed", screenMode === "EDIT");
     document.getElementById("app").classList.toggle("av-locked", screenMode === "EDIT");
     if (render.lastMode && render.lastMode !== screenMode) { screen.scrollTop = 0; window.scrollTo(0, 0); }
@@ -241,9 +239,8 @@
     bindGridDrag();
   }
 
-  /* Tap/click/keyboard toggles a block (click event). Secondary gesture: mouse press-and-drag,
-     or touch long-press (250ms, no movement) then drag, paints blocks. Normal touch scrolling
-     is preserved because we only block scrolling once a long-press has started painting. */
+  // Tapping a block toggles it. You can also drag with the mouse, or on a phone hold for a
+  // moment and then drag, to select a bunch at once. Holding first means normal scrolling still works.
   function isOn(key) { return blockState(key, new Set(pendingSlots)) === "on"; }
 
   function bindGridDrag() {
@@ -278,7 +275,7 @@
       document.addEventListener("pointerup", end);
       document.addEventListener("pointercancel", end);
       if (e.pointerType === "mouse") {
-        e.preventDefault(); // avoid text selection while dragging
+        e.preventDefault(); // stop text from getting highlighted while dragging
         dragging = true; suppressClick = true; grid.classList.add("is-painting");
         setSlot(k, paintValue);
       } else {
@@ -326,7 +323,7 @@
     render();
   }
 
-  /** Organizers can share a participant link (add availability) or a co-organizer link (full control). */
+  // participant link = can add availability, co-organizer link = can manage the event
   const SHARE_ROLES = {
     participant: {
       label: "Participant",
@@ -392,7 +389,7 @@
     });
   }
 
-  // ---------- init ----------
+  // Init
   const user = U.requireUser();
   me = user.id;
   ev = U.requireEvent();

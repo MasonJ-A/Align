@@ -1,4 +1,4 @@
-/* Align prototype — S7 Response Tracker (organizer only). */
+// Response Tracker (S7), only organizers can see this
 (function () {
   const S = () => window.Align.store;
   const U = () => window.Align.ui;

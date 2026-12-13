@@ -1,17 +1,13 @@
-/* Align prototype — data store (mock backend in localStorage).
-   Classic script: exposes window.Align.store. No modules / fetch so file:// works.
-
-   Slot key format: "YYYY-MM-DDTHH:MM" (local), e.g. "2026-12-08T16:30".
-   Responses are stored at BASE_MINS (15-min) granularity so people can enter availability
-   in any block size; results are evaluated per event increment (ev.incrementMins).
-*/
+// Fake backend for the prototype. Everything is saved in localStorage.
+// Time slots are stored as strings like "2026-12-08T16:30".
+// Availability is saved in 15 min slots so people can enter it in any block size.
 (function () {
   const KEY = "align-v2";
   const pad = (n) => String(n).padStart(2, "0");
-  const BASE_MINS = 15; // storage granularity of response slots
+  const BASE_MINS = 15; // size of each saved slot in minutes
   const VERSION = 2;
 
-  // ---------- time helpers ----------
+  // Time helpers
   function minsToHHMM(m) { return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
   function hhmmToMins(s) { const [h, m] = s.split(":").map(Number); return h * 60 + m; }
   function key(date, mins) { return date + "T" + minsToHHMM(mins); }
@@ -24,20 +20,20 @@
     return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
   }
 
-  // ---------- seed data (Biology Project, week of Mon Dec 7 2026) ----------
+  // Seed data (Biology Project, week of Mon Dec 7 2026)
   const WEEK = Array.from({ length: 7 }, (_, i) => addDays("2026-12-07", i)); // Mon..Sun
   const [MON, TUE, WED, THU, FRI] = WEEK;
 
   function seed() {
     return {
       version: VERSION,
-      currentUserId: null, // set at sign-in
+      currentUserId: null, // set when someone signs in
       users: {
         alex: { id: "alex", name: "Alex Chen", initials: "AC", email: "alex@example.com" },
         jordan: { id: "jordan", name: "Jordan Patel", initials: "JP", email: "jordan@example.com" },
         sam: { id: "sam", name: "Sam Rivera", initials: "SR", email: "sam@example.com" },
       },
-      // Sample "free hours" used by the Import calendar button (no real calendar sync)
+      // fake calendar data for the Import calendar button
       calendarSamples: {
         alex: [...range(TUE, 10, 19), ...range(THU, 15, 21)],
         jordan: [...range(TUE, 13, 18), ...range(THU, 17, 21), ...range(FRI, 11, 14)],
@@ -48,9 +44,9 @@
           id: "bio",
           title: "Biology Project",
           organizerId: "alex",
-          coOrganizers: [], // userIds who joined via the organizer link
-          orgToken: "k7q2m9", // secret part of the organizer invite link
-          repeating: "Weekly", // "Never" | "Weekly"
+          coOrganizers: [], // people who joined using the organizer link
+          orgToken: "k7q2m9", // used in the organizer invite link
+          repeating: "Weekly", // "Never" or "Weekly"
           location: "",
           virtualLink: "https://meet.example.com/bio-project",
           shareLink: "align.app/e/bio",
@@ -75,15 +71,15 @@
             },
             jordan: { submitted: false, submittedAt: null, updatedAfterSubmit: false, slots: [] },
           },
-          reminders: [], // { toUserId, channel: "in-app"|"mobile", at }
-          confirmed: null, // { start: slotKey, durationMins }
-          removedBy: [], // participant "Remove event" (view-only removal)
+          reminders: [], // reminders sent to people who haven't responded
+          confirmed: null, // the final meeting time once the organizer confirms
+          removedBy: [], // people who removed it from their own list
         },
       ],
     };
   }
 
-  // ---------- persistence ----------
+  // Persistence
   let state = null;
   function load() {
     if (state) return state;
@@ -92,7 +88,7 @@
     if (!state || state.version !== VERSION) { state = seed(); save(); }
     return state;
   }
-  /** v1 stored 30-min slots; expand each into two 15-min base slots. */
+  // old saved data used 30 min slots, so split each one into two 15 min slots
   function migrateV1(st) {
     const expand = (keys) => Array.from(new Set(keys.flatMap((k) => {
       const p = parseKey(k); return [k, key(p.date, p.mins + 15)];
@@ -104,7 +100,7 @@
   function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
   function reset() { const u = state && state.currentUserId; state = seed(); state.currentUserId = u; save(); return state; }
 
-  // ---------- queries ----------
+  // Queries
   const s = () => load();
   function user(id) { return s().users[id]; }
   function currentUser() { return s().currentUserId ? user(s().currentUserId) : null; }
@@ -122,14 +118,13 @@
   function isOrganizer(ev, uid = s().currentUserId) {
     return ev.organizerId === uid || (ev.coOrganizers || []).includes(uid);
   }
-  /** All organizer userIds: creator first, then co-organizers. */
   function organizers(ev) { return [ev.organizerId, ...(ev.coOrganizers || []).filter((u) => u !== ev.organizerId)]; }
-  /** Invite link that makes whoever opens it a co-organizer. */
+  // link that makes whoever opens it a co-organizer
   function organizerLink(ev) {
     if (!ev.orgToken) { ev.orgToken = Math.random().toString(36).slice(2, 8); save(); }
     return ev.shareLink + "/org-" + ev.orgToken;
   }
-  /** Resolve a pasted link to { ev, role } where role is "participant" or "organizer"; null if unknown. */
+  // figure out which event a pasted link is for and whether it's a participant or organizer link
   function resolveLink(link) {
     const clean = String(link).trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
     for (const e of s().events) {
@@ -145,17 +140,17 @@
   }
   function submittedCount(ev) { return ev.invitees.filter((i) => ev.responses[i.userId] && ev.responses[i.userId].submitted).length; }
 
-  /** All slot keys for one date, in order, stepping by `step` minutes (default: the event increment). */
+  // every time slot for one day
   function daySlots(ev, date, step = ev.incrementMins) {
     const out = []; for (let m = ev.dayStartH * 60; m < ev.dayEndH * 60; m += step) out.push(key(date, m)); return out;
   }
-  /** Base (15-min) slot keys covered by a block of `mins` starting at `startKey`, clipped to the event day. */
+  // the 15 min slots inside a longer block (stops at the end of the day)
   function blockKeys(ev, startKey, mins) {
     const p = parseKey(startKey), end = Math.min(p.mins + mins, ev.dayEndH * 60), out = [];
     for (let m = p.mins; m < end; m += BASE_MINS) out.push(key(p.date, m));
     return out;
   }
-  /** Who is available at a slot. Only submitted responses count. */
+  // who's free at a given time (only counts people who submitted)
   function whoAt(ev, slotKey) {
     const available = [], unavailable = [], noResponse = [];
     for (const inv of ev.invitees) {
@@ -166,17 +161,14 @@
     }
     return { available, unavailable, noResponse, total: ev.invitees.length };
   }
-  /** Heat level 0..3 for CSS (data-level). */
+  // how dark the heatmap cell should be, 0 to 3
   function heatLevel(count, total) {
     if (count <= 0) return 0;
     if (count >= total) return 3;
     return count / total >= 0.5 ? 2 : 1;
   }
-  /**
-   * Ranked meeting windows of `durationMins`.
-   * opts.requireRequired: only windows where every required invitee is free throughout.
-   * Returns [{ start, end, date, minCount, allRequired }] best first, non-overlapping.
-   */
+  // finds the best meeting times, most people free first. If requireRequired is on,
+  // only times where every required person is free are included
   function bestTimes(ev, durationMins = ev.durationMins, opts = {}) {
     const steps = Math.ceil(durationMins / ev.incrementMins);
     const required = ev.invitees.filter((i) => i.required).map((i) => i.userId);
@@ -207,7 +199,7 @@
     return picked;
   }
 
-  // ---------- mutations ----------
+  // Mutations
   function setSlots(ev, uid, slots) {
     const r = response(ev, uid);
     r.slots = Array.from(new Set(slots)).sort();
@@ -239,8 +231,8 @@
     }, data);
     s().events.push(ev); save(); return ev;
   }
-  /** Join an event via link: adds the current user as an optional invitee.
-      role "organizer" (organizer link) also makes them a co-organizer and a required attendee. */
+  // adds the current user to an event from a link. Organizer links also make them a
+  // co-organizer and a required attendee
   function joinEvent(ev, role = "participant") {
     const me = s().currentUserId;
     if (!invitee(ev, me)) ev.invitees.push({ userId: me, required: role === "organizer" });
@@ -252,7 +244,7 @@
     save();
   }
 
-  // ---------- formatting ----------
+  // Formatting
   const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const MON_ = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function fmtDate(iso, opts = {}) {
@@ -268,7 +260,7 @@
     const p = parseKey(startKey); return fmtDate(p.date) + ", " + fmtTime(p.mins) + " – " + fmtTime(p.mins + durationMins);
   }
   function fmtDuration(mins) { return Math.floor(mins / 60) + ":" + pad(mins % 60); }
-  /** Group a sorted list of slot keys into contiguous ranges per date: [{date, startMins, endMins}] */
+  // turns a list of slots into time ranges, e.g. 10:00, 10:15, 10:30 -> 10:00 to 10:45
   function toRanges(slotKeys, step = BASE_MINS) {
     const out = [];
     for (const k of [...slotKeys].sort()) {

@@ -1,8 +1,8 @@
-/* Align — S0 Sign in */
+// Sign in page (S0)
 (function () {
   const A = window.Align, S = A.store, U = A.ui;
 
-  // Already signed in? Skip straight to My Events.
+  // if already signed in, go straight to My Events
   if (S.currentUser()) { U.go("events.html"); return; }
 
   U.renderShell({ title: "Welcome", hideSettings: true });

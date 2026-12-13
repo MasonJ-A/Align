@@ -1,4 +1,4 @@
-/* Align — S1 My Events */
+// My Events page (S1)
 (function () {
   const A = window.Align, S = A.store, U = A.ui;
   const me = U.requireUser();

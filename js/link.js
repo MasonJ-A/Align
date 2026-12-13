@@ -1,4 +1,4 @@
-/* Align — S2 Link to existing event */
+// Link to an existing event (S2)
 (function () {
   const A = window.Align, S = A.store, U = A.ui;
   U.requireUser();
